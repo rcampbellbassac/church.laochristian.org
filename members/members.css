@@ -15,7 +15,7 @@
 .side a:hover{background:color-mix(in srgb,var(--brand) 9%,transparent)}
 .side a.on{background:var(--brand);color:var(--paper)}
 .side a.on svg{opacity:1}
-#main{padding:28px clamp(16px,4vw,48px) 120px;max-width:1320px;width:100%}
+#main{padding:28px clamp(16px,4vw,48px) 120px;max-width:1320px;width:100%;margin:0 auto}
 .side:empty{display:none}
 .layout:has(.side:empty){grid-template-columns:1fr}
 @media (max-width:860px){
