@@ -2,12 +2,16 @@
 export const S = {
   appName: ["ສະມາຊິກ", "Members"],
   home: ["ໜ້າຫຼັກ", "Home"],
+  guide: ["ຄູ່ມືການໃຊ້ (ອັງກິດ + ລາວ)", "How-to guide (English + Lao)"],
   schedule: ["ຕາຕະລາງ", "Schedule"],
   announcements: ["ປະກາດ", "Announcements"],
   meetings: ["ບັນທຶກປະຊຸມ", "Meeting notes"],
   files: ["ໄຟລ໌ ແລະ ລິ້ງ", "Files & links"],
   people: ["ລາຍຊື່ສະມາຊິກ", "Directory"],
   admin: ["ຜູ້ໃຊ້", "Users"],
+  // short labels for the phone tab bar
+  nav_home: ["ໜ້າຫຼັກ", "Home"], nav_schedule: ["ຕາຕະລາງ", "Schedule"], nav_announcements: ["ປະກາດ", "News"],
+  nav_meetings: ["ບັນທຶກ", "Notes"], nav_files: ["ໄຟລ໌", "Files"], nav_people: ["ລາຍຊື່", "People"], nav_admin: ["ຜູ້ໃຊ້", "Users"],
   profile: ["ໂປຣໄຟລ໌", "Profile"],
   signIn: ["ເຂົ້າສູ່ລະບົບ", "Sign in"],
   signOut: ["ອອກຈາກລະບົບ", "Sign out"],

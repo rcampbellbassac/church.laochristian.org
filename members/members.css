@@ -17,12 +17,16 @@
 .side a.on svg{opacity:1}
 #main{padding:28px clamp(16px,4vw,48px) 120px;max-width:1320px;width:100%;margin:0 auto}
 .side:empty{display:none}
-.layout:has(.side:empty){grid-template-columns:1fr}
+.side a .s{display:none}
+.layout:has(.side:empty){grid-template-columns:minmax(0,1fr)}
 @media (max-width:860px){
-  .layout{grid-template-columns:1fr}
-  .side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;z-index:60;flex-direction:row;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border:0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(14px);overflow-x:auto}
-  .side a{flex-direction:column;gap:2px;padding:6px 8px;font-size:10.5px;min-width:58px;text-align:center;line-height:1.2}
-  .side a span{white-space:nowrap}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  #main{min-width:0}
+  .side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;z-index:60;flex-direction:row;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px;border:0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(14px);overflow:hidden}
+  .side a{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;padding:6px 2px;font-size:10.5px;text-align:center;line-height:1.25}
+  .side a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .side a .l{display:none}
+  .side a .s{display:block}
   .me span{display:none}
 }
 
@@ -170,3 +174,15 @@ details summary{cursor:pointer;color:var(--muted);margin-bottom:12px}
   input{border:0;padding:0;background:none}
 }
 .signin .mark{display:block}.signin .mark img{width:100%;height:100%}
+
+/* narrow phones: keep the header on one line */
+@media (max-width:430px){
+  .app .top .brand{gap:8px;font-size:15px;white-space:nowrap}
+  .app .top .brand img{width:28px;height:28px}
+  .app .top .brand small{display:none}
+  .app .top .wrap{gap:8px}
+}
+@media (max-width:380px){
+  .side{padding-left:2px;padding-right:2px;gap:0}
+  .side a{padding:6px 0;font-size:10px;letter-spacing:-.01em}
+}

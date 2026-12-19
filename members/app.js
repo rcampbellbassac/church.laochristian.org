@@ -105,7 +105,7 @@ const NAV = [
 function shell() {
   const navItems = can.member() ? NAV.filter(([k]) => k !== "admin" || can.admin()) : [];
   $("#nav").innerHTML = navItems.map(([k, d]) =>
-    `<a href="#/${k}" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span>${t(k)}</span></a>`).join("");
+    `<a href="#/${k}" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg><span class="l">${t(k)}</span><span class="s">${t("nav_" + k)}</span></a>`).join("");
   $("#who").innerHTML = user ? `<a href="#/profile" class="me">${user.photo ? `<img src="${esc(user.photo)}" alt="">` : `<span class="av">${esc((me?.name || user.name || "?")[0])}</span>`}<span>${esc(me?.person || me?.name || user.name)}</span></a>` : "";
   $("#demo").hidden = !store.demo;
   $("#demo").textContent = t("demo");
@@ -144,7 +144,7 @@ function signInView(main) {
     ${store.demo || PROVIDERS.includes("facebook") ? `<button class="btn fb" data-signin="facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-4 1.7-4 4.3V10H7v4h3v8h4v-8h3l1-4h-4V8.6c0-.4.3-.6.6-.6z"/></svg>${t("withFacebook")}</button>` : ""}
     <button class="btn ghost" data-signin="google"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.6a4.8 4.8 0 0 1-2.1 3.1v2.6h3.4c2-1.8 3.1-4.5 3.1-7.5z"/><path fill="#34A853" d="M12 22c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.7v2.7A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.2 13.6a6 6 0 0 1 0-3.8V7.1H2.7a10 10 0 0 0 0 8.9z"/><path fill="#EA4335" d="M12 6c1.5 0 2.9.5 4 1.5l3-3A10 10 0 0 0 2.7 7.1l3.5 2.7C7 7.8 9.3 6 12 6z"/></svg>${t("withGoogle")}</button>
     ${store.demo ? `<p class="hint">${t("demo")}</p>` : ""}
-    <p class="hint"><a href="../">church.laochristian.org</a> · <a href="../privacy.html">Privacy</a></p>
+    <p class="hint"><a href="../">church.laochristian.org</a> · <a href="../privacy.html">Privacy</a> · <a href="guide.pdf" target="_blank" rel="noopener">${t("guide")}</a></p>
   </section>`;
 }
 function pendingView(main) {
@@ -592,7 +592,8 @@ async function profileView(main) {
     <label class="f"><span>${t("scheduleName")}</span><input name="person" list="ppl2" value="${esc(me.person || "")}"><small class="hint">${t("scheduleNameHelp")}</small></label>
     <datalist id="ppl2">${ps.map(p => `<option value="${esc(p.name)}">`).join("")}</datalist>
     <div class="row"><button class="btn">${t("save")}</button><button type="button" class="btn ghost" id="so">${t("signOut")}</button></div>
-  </form>`;
+  </form>
+  <p class="card narrow"><a href="guide.pdf" target="_blank" rel="noopener">📘 ${t("guide")}</a> <span class="muted sm">· PDF</span></p>`;
   const f = $("#prf");
   f.onsubmit = async e => { e.preventDefault(); me.person = f.person.value.trim(); await store.merge("users", user.uid, { person: me.person }); shell(); toast(t("saved")); };
   $("#so").onclick = () => store.signOut();
