@@ -68,6 +68,8 @@ html[data-lang=lo] .k{text-transform:none;letter-spacing:0}
 .hint{color:var(--muted);font-size:13px;margin:8px 0 0;display:block}
 .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--gold) 30%,transparent);color:var(--ink);vertical-align:middle}
 .tag.live{background:#d93a3a;color:#fff}
+.tag.draft{background:color-mix(in srgb,#e8a33d 45%,transparent)}
+.draftbox{grid-column:1/-1;display:flex;gap:8px;align-items:center;margin:0 0 14px;padding:10px 14px;border:1px dashed color-mix(in srgb,#e8a33d 70%,transparent);border-radius:12px}
 .lesson{margin-top:12px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--river) 16%,transparent)}
 .lesson .lt{font:700 18px/1.5 var(--serif);margin-top:2px}
 .lesson .lt2{color:var(--muted);font-size:14.5px}

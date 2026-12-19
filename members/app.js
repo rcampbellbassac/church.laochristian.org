@@ -195,7 +195,7 @@ async function homeView(main) {
       <article class="card">
         <h3 class="bi sm">${both("myDuties")}</h3>
         ${!name ? `<p class="muted"><a href="#/profile">${t("setName")}</a></p>` : mine.length ? `<ul class="duties">${mine.map(([d, k]) =>
-          `<li><a href="#/week/${d}"><span class="d">${fmtDate(d, false)}</span><b>${dutyLabel(k)}</b></a>${k === "ssTeacher" ? `<span class="tag">${t("studyLesson")}</span>` : ""}</li>`).join("")}</ul>` : `<p class="muted">${t("noDuties")}</p>`}
+          `<li><a href="#/week/${d}"><span class="d">${fmtDate(d, false)}</span><b>${dutyLabel(k)}</b></a>${k === "ssTeacher" ? `<span class="tag">${t("studyLesson")}</span>` : ""}${byId[d]?.draft ? ` <span class="tag draft">${t("draft")}</span>` : ""}</li>`).join("")}</ul>` : `<p class="muted">${t("noDuties")}</p>`}
       </article>
       ${partsList(w, ["cleaning", "greeters", "av", "lunch"]) ? `<article class="card"><h3 class="bi sm">${both("support")}</h3><div class="parts">${partsList(w, ["cleaning", "greeters", "av", "lunch"])}</div></article>` : ""}
     </div>
@@ -242,16 +242,26 @@ async function scheduleView(main, which) {
   main.innerHTML = `
   <header class="ph"><h1 class="bi">${both("schedule")}</h1>
     <div class="tabs"><a href="#/schedule" class="${which !== "past" ? "on" : ""}">${t("upcoming")}</a><a href="#/schedule/past" class="${which === "past" ? "on" : ""}">${t("past")}</a>
-    ${can.edit() ? `<a class="btn sm" href="#/rotation">${t("fillRotation")}</a>` : ""}</div></header>
+    ${can.edit() ? `<a class="btn sm" href="#/rotation">${t("fillRotation")}</a>` : ""}
+    ${can.edit() && which !== "past" && dates.some(d => byId[d]?.draft) ? `<button class="btn sm ghost" id="approveAll">${t("approveDrafts")}</button>` : ""}</div></header>
+  ${dates.some(d => byId[d]?.draft) ? `<p class="hint">${t("draftHelp")}</p>` : ""}
   <div class="table-wrap"><table class="sched">
     <thead><tr><th>${t("date")}</th><th>${dutyLabel("sermon")}</th><th>${dutyLabel("ssTeacher")}</th><th>${dutyLabel("welcome")}</th><th>${dutyLabel("scripture")}</th><th>${dutyLabel("cleaning")}</th><th></th></tr></thead>
     <tbody>${dates.map(d => { const w = byId[d] || {}; const st = pick(w.sermonTitleLo, w.sermonTitleEn); return `<tr data-d="${d}" class="${d === sab ? "now" : ""}">
       <td class="dt"><a href="#/week/${d}">${fmtDate(d, false)}</a></td>
       <td><b>${esc(w.sermon || "")}</b>${st ? `<div class="sm">${esc(st)}</div>` : ""}</td>
       <td>${esc(w.ssTeacher || "")}</td><td>${esc(w.welcome || "")}</td><td>${esc(w.scripture || "")}</td><td>${esc(w.cleaning || "")}</td>
-      <td>${w.live?.approved ? `<span class="tag live">LIVE ✓</span>` : ""}</td></tr>`; }).join("")}</tbody>
+      <td>${w.draft ? `<span class="tag draft">${t("draft")}</span>` : ""}${w.live?.approved ? `<span class="tag live">LIVE ✓</span>` : ""}</td></tr>`; }).join("")}</tbody>
   </table></div>`;
   main.querySelectorAll("tr[data-d]").forEach(tr => tr.onclick = e => { if (!e.target.closest("a")) location.hash = "#/week/" + tr.dataset.d; });
+  const ap = $("#approveAll");
+  if (ap) ap.onclick = async () => {
+    // two clicks: the first asks, the second approves every draft week shown
+    if (!ap.dataset.sure) { ap.dataset.sure = 1; ap.textContent = t("confirmAgain"); return; }
+    ap.disabled = true;
+    for (const d of dates) { const w = byId[d]; if (!w?.draft) continue; const x = { ...w }; delete x.id; delete x.draft; await saveWeek(d, x, true); }
+    invalidate("schedule"); toast(t("saved")); scheduleView(main, which);
+  };
 }
 
 function liveDefaults(w) {
@@ -290,6 +300,8 @@ async function weekView(main, d) {
     <div class="tabs"><a class="btn sm ghost" href="#/week/${addDays(d, -7)}">‹</a><a class="btn sm ghost" href="#/week/${addDays(d, 7)}">›</a>
       <button class="btn sm ghost" id="copy">${t("copyProgram")}</button><button class="btn sm ghost" onclick="print()">${t("print")}</button></div></header>
   <form id="wk" class="week ${ed ? "editing" : ""}">
+    ${ed ? `<label class="chk draftbox"><input type="checkbox" name="draft" ${w.draft ? "checked" : ""}> <span class="tag draft">${t("draft")}</span> ${t("draftHelp")}</label>`
+      : w.draft ? `<p class="card draftbox"><span class="tag draft">${t("draft")}</span> ${t("draftHelp")}</p>` : ""}
     <datalist id="ppl">${people.map(p => `<option value="${esc(p.name)}">`).join("")}</datalist>
     <section class="card"><h3 class="bi sm">${both("sabbathSchool")}</h3>
       <div class="fields">${field("ssLead")}${field("ssTeacher")}</div>${lessonHTML(L, true)}</section>
@@ -337,7 +349,7 @@ async function weekView(main, d) {
     };
   }
   $("#copy").onclick = async () => {
-    const cur = ed ? Object.fromEntries([...f.elements].filter(el => el.name && !el.name.startsWith("live.")).map(el => [el.name, el.value.trim()])) : w;
+    const cur = ed ? Object.fromEntries([...f.elements].filter(el => el.name && el.name !== "draft" && !el.name.startsWith("live.")).map(el => [el.name, el.value.trim()])) : w;
     const lines = DUTIES[1].items.filter(([k]) => k !== "offeringHelpers" && k !== "interpreter").map(([k, lo, en], i) => {
       let v = cur[k] || "";
       if (k === "offering" && cur.offeringHelpers) v += ` | ${cur.offeringHelpers}`;
