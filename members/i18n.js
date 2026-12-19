@@ -88,6 +88,8 @@ export const S = {
   role: ["ສິດ", "Role"],
   rPending: ["ລໍຖ້າອະນຸມັດ", "Waiting"], rMember: ["ສະມາຊິກ", "Member"],
   rEditor: ["ຜູ້ແກ້ໄຂ", "Editor"], rAdmin: ["ຜູ້ດູແລ", "Admin"],
+  invites: ["ເຊີນດ້ວຍອີເມວ", "Invite by email"],
+  invitesHelp: ["ໃສ່ອີເມວ Google ຫຼື Facebook ຂອງເຂົາເຈົ້າ. ເມື່ອເຂົາເຈົ້າເຂົ້າສູ່ລະບົບ, ຈະໄດ້ຮັບສິດນີ້ທັນທີ.", "Enter the email of their Google or Facebook account. When they sign in, they get this role right away."],
   roleHelp: ["ສະມາຊິກ: ເບິ່ງ ແລະ ເພີ່ມລິ້ງ. ຜູ້ແກ້ໄຂ: ແກ້ຕາຕະລາງ, ປະກາດ, ບັນທຶກ. ຜູ້ດູແລ: ຈັດການຜູ້ໃຊ້.", "Member: view and add links. Editor: edit schedule, announcements and notes. Admin: also manages users."],
   scheduleName: ["ຊື່ຂອງທ່ານໃນຕາຕະລາງ", "Your name on the schedule"],
   scheduleNameHelp: ["ຂຽນຄືກັບທີ່ໃຊ້ໃນລາຍການ ເຊັ່ນ: Tu Lamphai", "Exactly as it appears on the program, e.g. Tu Lamphai"],

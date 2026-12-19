@@ -72,11 +72,19 @@ async function firebaseStore() {
     async add(col, data) { const r = await F.addDoc(F.collection(db, col), clean(data)); return r.id; },
     async del(col, id) { await F.deleteDoc(F.doc(db, col, id)); },
     async ensureProfile(u) {
+      // An admin may have invited this email address with a role (invites/<email>).
+      let inv = null;
+      const em = (u.email || "").trim().toLowerCase();
+      if (em) { try { inv = await this.get("invites", em); } catch {} }
       let p = await this.get("users", u.uid);
       if (!p) {
-        p = { name: u.name, email: u.email, photo: u.photo, role: "pending", created: new Date().toISOString() };
+        p = { name: u.name, email: em, photo: u.photo, role: inv?.role || "pending", created: new Date().toISOString() };
+        if (inv?.person) p.person = inv.person;
         await this.put("users", u.uid, p);
         p.id = u.uid;
+      } else if (p.role === "pending" && inv?.role) {
+        await this.merge("users", u.uid, { role: inv.role, ...(inv.person && !p.person ? { person: inv.person } : {}) });
+        p.role = inv.role;
       }
       role = p.role;
       return p;

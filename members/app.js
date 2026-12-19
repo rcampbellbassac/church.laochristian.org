@@ -536,14 +536,39 @@ async function personEdit(main, id) {
 /* ----- users (admin) ----- */
 async function adminView(main) {
   if (!can.admin()) return (main.innerHTML = `<p class="card">${t("noAccess")}</p>`);
-  const us = (await store.list("users")).sort((a, b) => (a.role === "pending" ? -1 : 0) - (b.role === "pending" ? -1 : 0) || String(a.name).localeCompare(String(b.name)));
+  const [us0, invs] = await Promise.all([store.list("users"), store.list("invites")]);
+  const us = us0.sort((a, b) => (a.role === "pending" ? -1 : 0) - (b.role === "pending" ? -1 : 0) || String(a.name).localeCompare(String(b.name)));
   const roles = [["pending", "rPending"], ["member", "rMember"], ["editor", "rEditor"], ["admin", "rAdmin"]];
+  const signed = new Set(us.map(u => (u.email || "").toLowerCase()));
+  const opts = sel => roles.filter(([r]) => r !== "pending").map(([r, s]) => `<option value="${r}" ${sel === r ? "selected" : ""}>${t(s)}</option>`).join("");
   main.innerHTML = `<header class="ph"><h1 class="bi">${both("admin")}</h1></header><p class="hint">${t("roleHelp")}</p>
     <div class="cards">${us.map(u => `<div class="card user ${u.role === "pending" ? "pend" : ""}">
       ${u.photo ? `<img src="${esc(u.photo)}" alt="">` : `<span class="av">${esc((u.name || "?")[0])}</span>`}
       <div><b>${esc(u.name || "")}</b><div class="sm muted">${esc(u.email || "")}${u.person ? ` · ${esc(u.person)}` : ""}</div></div>
-      <select data-uid="${u.id}" ${u.id === user.uid ? "disabled" : ""}>${roles.map(([r, s]) => `<option value="${r}" ${u.role === r ? "selected" : ""}>${t(s)}</option>`).join("")}</select></div>`).join("")}</div>`;
+      <select data-uid="${u.id}" ${u.id === user.uid ? "disabled" : ""}>${roles.map(([r, s]) => `<option value="${r}" ${u.role === r ? "selected" : ""}>${t(s)}</option>`).join("")}</select></div>`).join("")}</div>
+    <section class="blk"><div class="sh"><h2 class="bi">${both("invites")}</h2></div><p class="hint">${t("invitesHelp")}</p>
+      <form id="inv" class="card addrow">
+        <input name="email" type="email" placeholder="${t("email")}" required>
+        <input name="person" list="ppl3" placeholder="${t("scheduleName")}">
+        <select name="role">${opts("member")}</select><span></span>
+        <button class="btn">${t("add")}</button>
+      </form>
+      <datalist id="ppl3">${(await all("people")).map(p => `<option value="${esc(p.name)}">`).join("")}</datalist>
+      <ul class="files">${invs.map(i => `<li><b>${esc(i.id)}</b><span class="muted sm">${esc(i.person || "")} · ${t({ member: "rMember", editor: "rEditor", admin: "rAdmin" }[i.role] || "rMember")}</span>
+        ${signed.has(i.id) ? `<span class="tag">✓</span>` : ""}<button class="x" data-inv="${esc(i.id)}" aria-label="${t("del")}">×</button></li>`).join("")}</ul>
+    </section>`;
   main.querySelectorAll("select[data-uid]").forEach(s => s.onchange = async () => { await store.merge("users", s.dataset.uid, { role: s.value }); toast(t("saved")); });
+  const f = $("#inv");
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const em = f.email.value.trim().toLowerCase();
+    await store.put("invites", em, { role: f.role.value, person: f.person.value.trim(), by: me.name || "", created: new Date().toISOString() });
+    // already signed in and waiting? approve now
+    const u = us.find(x => (x.email || "").toLowerCase() === em && x.role === "pending");
+    if (u) await store.merge("users", u.id, { role: f.role.value });
+    toast(t("saved")); route();
+  };
+  main.querySelectorAll("[data-inv]").forEach(b => b.onclick = async () => { if (confirm(t("confirmDel"))) { await store.del("invites", b.dataset.inv); route(); } });
 }
 
 /* ----- profile ----- */

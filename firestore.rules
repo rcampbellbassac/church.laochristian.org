@@ -9,14 +9,26 @@ service cloud.firestore {
     function isMember() { return hasRole(['member', 'editor', 'admin']); }
     function isEditor() { return hasRole(['editor', 'admin']); }
     function isAdmin()  { return hasRole(['admin']); }
+    // Role an admin pre-approved for this sign-in's email (invites/<email, lower case>), or 'pending'.
+    function myEmail() { return request.auth.token.email.lower(); }
+    function invitedRole() {
+      return ('email' in request.auth.token) && exists(/databases/$(database)/documents/invites/$(myEmail()))
+        ? get(/databases/$(database)/documents/invites/$(myEmail())).data.role : 'pending';
+    }
 
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      // Anyone may sign up, but only as "pending".
-      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role == 'pending';
-      // People may edit their own profile but not their role; admins may change anything.
-      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid && request.resource.data.role == resource.data.role);
+      // Anyone may sign up, as "pending" or with the role an admin invited their email with.
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role in ['pending', invitedRole()];
+      // People may edit their own profile but not their role (except taking up an invite); admins may change anything.
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid &&
+        (request.resource.data.role == resource.data.role || (resource.data.role == 'pending' && request.resource.data.role == invitedRole())));
       allow delete: if isAdmin();
+    }
+
+    match /invites/{email} {
+      allow read: if isAdmin() || (signedIn() && ('email' in request.auth.token) && myEmail() == email);
+      allow write: if isAdmin();
     }
 
     // Weekly duties (names of members): members only.
