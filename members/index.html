@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="lo" data-lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ສະມາຊິກ · Members · Lao Holland SDA Church</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2e675e">
+<link rel="icon" href="../assets/img/favicon.ico">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="members.css">
+<script>try{var l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("lc_lang");if(l==="en"||l==="lo"){document.documentElement.dataset.lang=l;document.documentElement.lang=l}}catch(e){}</script>
+<script type="module" src="app.js"></script>
+</head>
+<body class="app">
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#/home"><picture><source srcset="../assets/img/mark-dark.png" media="(prefers-color-scheme: dark)"><img src="../assets/img/mark-light.png" alt=""></picture>
+      <span>Lao Holland SDA<small>ສະມາຊິກ · Members</small></span></a>
+    <div id="who"></div>
+    <div class="lang" role="group" aria-label="Language / ພາສາ">
+      <button type="button" data-l="lo" aria-pressed="true">ລາວ</button>
+      <button type="button" data-l="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+<div class="demo-bar" id="demo" hidden></div>
+<div class="layout">
+  <nav id="nav" class="side"></nav>
+  <main id="main"><div class="loading"></div></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

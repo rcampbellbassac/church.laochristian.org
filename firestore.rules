@@ -1,0 +1,51 @@
+rules_version = '2';
+// Lao Holland SDA Church — member area (church.laochristian.org/members/).
+// Roles live in users/{uid}.role: pending → member → editor → admin. New sign-ins start as pending.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function hasRole(rs) { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && profile().role in rs; }
+    function isMember() { return hasRole(['member', 'editor', 'admin']); }
+    function isEditor() { return hasRole(['editor', 'admin']); }
+    function isAdmin()  { return hasRole(['admin']); }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // Anyone may sign up, but only as "pending".
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role == 'pending';
+      // People may edit their own profile but not their role; admins may change anything.
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid && request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin();
+    }
+
+    // Weekly duties (names of members): members only.
+    match /schedule/{date} {
+      allow read: if isMember();
+      allow write: if isEditor();
+    }
+    // Public summary of each Sabbath: sermon title, scripture, approved livestream titles.
+    // Read by the public website and by the livestream computer without signing in.
+    match /publicSchedule/{date} {
+      allow read: if true;
+      allow write: if isEditor();
+    }
+    match /announcements/{id} {
+      allow read: if resource.data.public == true || isMember();
+      allow write: if isEditor();
+    }
+    match /meetings/{id} {
+      allow read: if isEditor() || (isMember() && resource.data.visibility == 'members');
+      allow write: if isEditor();
+    }
+    match /resources/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && request.resource.data.addedBy == request.auth.uid;
+      allow update, delete: if isEditor() || (isMember() && resource.data.addedBy == request.auth.uid);
+    }
+    match /people/{id} {
+      allow read: if isMember();
+      allow write: if isEditor();
+    }
+  }
+}
